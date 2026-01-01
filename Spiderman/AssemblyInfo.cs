@@ -6,7 +6,8 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 // ...
-[assembly: MelonInfo(typeof(Class1), "Spiderman", "1.0.0", "notnotnotswipez")]
+[assembly: MelonInfo(typeof(SpidermanMainClass), "Spiderman", "1.0.0", "notnotnotswipez")]
+[assembly: MelonOptionalDependencies("LabFusion")]
 
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information

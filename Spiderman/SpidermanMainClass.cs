@@ -1,4 +1,5 @@
-﻿using BoneLib.BoneMenu;
+﻿using BoneLib;
+using BoneLib.BoneMenu;
 using HarmonyLib;
 using Il2CppSLZ.Data;
 using Il2CppSLZ.Interaction;
@@ -6,6 +7,7 @@ using Il2CppSLZ.Marrow;
 using Il2CppSLZ.Rig;
 using Il2CppSLZ.Vehicle;
 using MelonLoader;
+using Spiderman.Module;
 using Spiderman.Utilities;
 using System.Collections;
 using UnityEngine;
@@ -15,11 +17,11 @@ namespace Spiderman
     [HarmonyPatch(typeof(RigManager), "Awake")]
     public static class RigmanagerAwakePatch {
         public static void Postfix(RigManager __instance) {
-            if (!Class1.rigManager) {
-                Class1.sixDofManager = new SixDofManager(__instance);
-                Class1.webShootManager = new WebShootManager(__instance);
+            if (!SpidermanMainClass.rigManager) {
+                SpidermanMainClass.sixDofManager = new SixDofManager(__instance);
+                SpidermanMainClass.webShootManager = new WebShootManager(__instance, true);
 
-                Class1.rigManager = __instance;
+                SpidermanMainClass.rigManager = __instance;
             }
             
         }
@@ -41,7 +43,7 @@ namespace Spiderman
         SHORTEN_DISTANCE
     }
 
-    public class Class1 : MelonMod
+    public class SpidermanMainClass : MelonMod
     {
 
         public static RigManager rigManager;
@@ -59,11 +61,20 @@ namespace Spiderman
         public static WebSetting webSetting = WebSetting.REEL;
         public static WebHoldSetting webHoldSetting = WebHoldSetting.KEEP_DISTANCE;
 
+        public static bool playSounds = true;
+        public static bool showWeb = true;
+        public static bool increasedStrength = true;
+        public static bool showReticle = true;
+
         static MelonPreferences_Category mainCategory = MelonPreferences.CreateCategory("SpidermanModSwipez");
         static MelonPreferences_Entry<InputSetting> inputSettingPref = mainCategory.CreateEntry<InputSetting>("inputSetting", InputSetting.DOUBLE_TRIGGER, "Input Setting");
         static MelonPreferences_Entry<WebSetting> webSettingPref = mainCategory.CreateEntry<WebSetting>("webSetting", WebSetting.REEL, "Web Setting");
         static MelonPreferences_Entry<WebHoldSetting> webHoldPref = mainCategory.CreateEntry<WebHoldSetting>("webHoldSetting", WebHoldSetting.KEEP_DISTANCE, "Web Hold Setting");
         static MelonPreferences_Entry<bool> sixDofBindPref = mainCategory.CreateEntry<bool>("SixDofBind", false);
+        static MelonPreferences_Entry<bool> playSoundsPref = mainCategory.CreateEntry<bool>("playSounds", true);
+        static MelonPreferences_Entry<bool> showWebPref = mainCategory.CreateEntry<bool>("showWeb", true);
+        static MelonPreferences_Entry<bool> increasedStrengthPref = mainCategory.CreateEntry<bool>("increasedStrength", true);
+        static MelonPreferences_Entry<bool> showReticlePref = mainCategory.CreateEntry<bool>("showReticle", true);
 
         public override void OnInitializeMelon()
         {
@@ -73,6 +84,10 @@ namespace Spiderman
             webSetting = webSettingPref.Value;
             webHoldSetting = webHoldPref.Value;
             WebShootManager.sixDofBind = sixDofBindPref.Value;
+            playSounds = playSoundsPref.Value;
+            showWeb = showWebPref.Value;
+            increasedStrength = increasedStrengthPref.Value;
+            showReticle = showReticlePref.Value;
 
             AssetBundle targetBundle = BundleUtilities.LoadBundleFromInternalAssembly("spiderman.assets");
 
@@ -81,21 +96,21 @@ namespace Spiderman
             Page mainCategory = Page.Root.CreatePage("Spiderman", Color.red);
             mainCategory.CreateEnum("Input Setting", Color.yellow, inputSetting, (inputSetting) =>
             {
-                Class1.inputSetting = (InputSetting) inputSetting;
+                SpidermanMainClass.inputSetting = (InputSetting) inputSetting;
                 inputSettingPref.Value = (InputSetting) inputSetting;
-                Class1.mainCategory.SaveToFile(false);
+                SpidermanMainClass.mainCategory.SaveToFile(false);
             });
             mainCategory.CreateEnum("Web Setting", Color.yellow, webSetting, (webSetting) =>
             {
-                Class1.webSetting = (WebSetting) webSetting;
+                SpidermanMainClass.webSetting = (WebSetting) webSetting;
                 webSettingPref.Value = (WebSetting) webSetting;
-                Class1.mainCategory.SaveToFile(false);
+                SpidermanMainClass.mainCategory.SaveToFile(false);
             });
             mainCategory.CreateEnum("Web Hold Setting", Color.yellow, webHoldSetting, (webHoldSetting) =>
             {
-                Class1.webHoldSetting = (WebHoldSetting) webHoldSetting;
+                SpidermanMainClass.webHoldSetting = (WebHoldSetting) webHoldSetting;
                 webHoldPref.Value = (WebHoldSetting) webHoldSetting;
-                Class1.mainCategory.SaveToFile(false);
+                SpidermanMainClass.mainCategory.SaveToFile(false);
             });
 
             mainCategory.CreateFloat("Zip Multiplier", Color.yellow, zipMultiplier, 0.1f, 0, 100, (zipMult) =>
@@ -107,9 +122,48 @@ namespace Spiderman
             {
                 WebShootManager.sixDofBind = b;
                 sixDofBindPref.Value = b;
-                Class1.mainCategory.SaveToFile(false);
+                SpidermanMainClass.mainCategory.SaveToFile(false);
             });
-            
+
+            mainCategory.CreateBool("Play Sounds", Color.green, playSounds, (b) =>
+            {
+                playSounds = b;
+                playSoundsPref.Value = b;
+                SpidermanMainClass.mainCategory.SaveToFile(false);
+            });
+
+            mainCategory.CreateBool("Show Web", Color.green, showWeb, (b) =>
+            {
+                showWeb = b;
+                showWebPref.Value = b;
+                SpidermanMainClass.mainCategory.SaveToFile(false);
+            });
+
+            mainCategory.CreateBool("Increased Strength", Color.green, increasedStrength, (b) =>
+            {
+                increasedStrength = b;
+                increasedStrengthPref.Value = b;
+                SpidermanMainClass.mainCategory.SaveToFile(false);
+
+                Player.RigManager.SwapAvatarCrate(Player.RigManager.AvatarCrate.Barcode);
+            });
+
+            mainCategory.CreateBool("Show Reticle", Color.green, showReticle, (b) =>
+            {
+                showReticle = b;
+                showReticlePref.Value = b;
+                SpidermanMainClass.mainCategory.SaveToFile(false);
+            });
+
+            if (FindMelon("LabFusion", "Lakatrazz") != null)
+            {
+                LoadModule();
+            }
+        }
+
+        private static void LoadModule()
+        {
+            LabFusion.SDK.Modules.ModuleManager.RegisterModule<SpidermanModule>();
         }
 
         public override void OnUpdate()
@@ -118,7 +172,7 @@ namespace Spiderman
 
 
 
-            if (Input.GetKeyDown(KeyCode.O)) {
+            /*if (Input.GetKeyDown(KeyCode.O)) {
                 if (!sixDofManager.IsCurrentlyFreeRotation())
                 {
                     sixDofManager.FreeRotation();
@@ -126,12 +180,7 @@ namespace Spiderman
                 else {
                     sixDofManager.LockRotation();
                 }
-            }
+            }*/
         }
-
-
-
-
-        
     }
 }

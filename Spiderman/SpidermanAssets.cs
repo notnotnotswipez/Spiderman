@@ -16,6 +16,7 @@ namespace Spiderman
         public static GameObject sixDOFSeat;
         public static GameObject webLine;
         public static GameObject grip;
+        public static GameObject webReticleObject;
 
         public static AudioClip webShotLow;
         public static AudioClip webShotHigh;
@@ -24,6 +25,7 @@ namespace Spiderman
             sixDOFSeat = bundle.LoadPersistentAsset<GameObject>("assets/spiderman/6dofseat.prefab");
             webLine = bundle.LoadPersistentAsset<GameObject>("assets/spiderman/webline.prefab");
             grip = bundle.LoadPersistentAsset<GameObject>("assets/spiderman/spheregrip.prefab");
+            webReticleObject = bundle.LoadPersistentAsset<GameObject>("assets/spiderman/webreticleobject.prefab");
 
             webShotHigh = bundle.LoadPersistentAsset<AudioClip>("assets/spiderman/webshot_high.ogg");
             webShotLow = bundle.LoadPersistentAsset<AudioClip>("assets/spiderman/webshot_low.ogg");
