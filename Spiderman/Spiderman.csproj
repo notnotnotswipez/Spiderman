@@ -6,9 +6,11 @@
 	<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
   </PropertyGroup>
 	<ItemGroup>
+	  <None Remove="Resources\spiderman.android.assets" />
 	  <None Remove="Resources\spiderman.assets" />
 	</ItemGroup>
 	<ItemGroup>
+	  <EmbeddedResource Include="Resources\spiderman.android.assets" />
 	  <EmbeddedResource Include="Resources\spiderman.assets" />
 	</ItemGroup>
 

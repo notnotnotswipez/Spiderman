@@ -65,6 +65,8 @@ namespace Spiderman
         public static bool showWeb = true;
         public static bool increasedStrength = true;
         public static bool showReticle = true;
+        public static bool wallClimbing = true;
+        public static bool enabled = true;
 
         static MelonPreferences_Category mainCategory = MelonPreferences.CreateCategory("SpidermanModSwipez");
         static MelonPreferences_Entry<InputSetting> inputSettingPref = mainCategory.CreateEntry<InputSetting>("inputSetting", InputSetting.DOUBLE_TRIGGER, "Input Setting");
@@ -75,11 +77,13 @@ namespace Spiderman
         static MelonPreferences_Entry<bool> showWebPref = mainCategory.CreateEntry<bool>("showWeb", true);
         static MelonPreferences_Entry<bool> increasedStrengthPref = mainCategory.CreateEntry<bool>("increasedStrength", true);
         static MelonPreferences_Entry<bool> showReticlePref = mainCategory.CreateEntry<bool>("showReticle", true);
+        static MelonPreferences_Entry<bool> enabledPref = mainCategory.CreateEntry<bool>("enabled", true);
+        static MelonPreferences_Entry<bool> wallClimbingPref = mainCategory.CreateEntry<bool>("wallClimbing", true);
 
         public override void OnInitializeMelon()
         {
 
-
+            enabled = enabledPref.Value;
             inputSetting = inputSettingPref.Value;
             webSetting = webSettingPref.Value;
             webHoldSetting = webHoldPref.Value;
@@ -88,12 +92,31 @@ namespace Spiderman
             showWeb = showWebPref.Value;
             increasedStrength = increasedStrengthPref.Value;
             showReticle = showReticlePref.Value;
+            wallClimbing = wallClimbingPref.Value;
 
-            AssetBundle targetBundle = BundleUtilities.LoadBundleFromInternalAssembly("spiderman.assets");
+            AssetBundle targetBundle;
+
+            if (HelperMethods.IsAndroid())
+            {
+                targetBundle = BundleUtilities.LoadBundleFromInternalAssembly("spiderman.android.assets");
+            }
+            else {
+                targetBundle = BundleUtilities.LoadBundleFromInternalAssembly("spiderman.assets");
+            }
 
             SpidermanAssets.LoadAssets(targetBundle);
 
             Page mainCategory = Page.Root.CreatePage("Spiderman", Color.red);
+
+            mainCategory.CreateBool("Enabled", Color.green, enabled, (b) =>
+            {
+                enabledPref.Value = b;
+                enabled = b;
+                SpidermanMainClass.mainCategory.SaveToFile(false);
+
+                Player.RigManager.SwapAvatarCrate(Player.RigManager.AvatarCrate.Barcode);
+            });
+
             mainCategory.CreateEnum("Input Setting", Color.yellow, inputSetting, (inputSetting) =>
             {
                 SpidermanMainClass.inputSetting = (InputSetting) inputSetting;
@@ -146,6 +169,13 @@ namespace Spiderman
                 SpidermanMainClass.mainCategory.SaveToFile(false);
 
                 Player.RigManager.SwapAvatarCrate(Player.RigManager.AvatarCrate.Barcode);
+            });
+
+            mainCategory.CreateBool("Wall Climbing", Color.green, wallClimbing, (b) =>
+            {
+                wallClimbing = b;
+                wallClimbingPref.Value = b;
+                SpidermanMainClass.mainCategory.SaveToFile(false);
             });
 
             mainCategory.CreateBool("Show Reticle", Color.green, showReticle, (b) =>

@@ -193,7 +193,7 @@ namespace Spiderman
         }
 
         public void Shoot() {
-            if (targetHand.HasAttachedObject())
+            if (!CanShootWeb())
             {
                 return;
             }
@@ -333,7 +333,8 @@ namespace Spiderman
             var hits = Physics.RaycastAll(origin, direction, distance, layerMask);
 
             RaycastHit closestHit = new RaycastHit() { 
-                point = Vector3.positiveInfinity
+                point = Vector3.positiveInfinity,
+                distance = float.PositiveInfinity
             };
 
             bool foundAtleastOneValid = false;
@@ -343,7 +344,8 @@ namespace Spiderman
                     continue;
                 }
 
-                if (Vector3.Distance(closestHit.point, origin) > Vector3.Distance(hitAvailable.point, origin)) {
+                //if (Vector3.Distance(closestHit.point, origin) > Vector3.Distance(hitAvailable.point, origin)) {
+                if (closestHit.distance > hitAvailable.distance) {
                     closestHit = hitAvailable;
                     foundAtleastOneValid = true;
                 }
@@ -473,7 +475,7 @@ namespace Spiderman
 
         private bool CanShootWeb()
         {
-            return !targetHand.HasAttachedObject();
+            return !targetHand.HasAttachedObject() && SpidermanMainClass.enabled;
         }
 
         private void UpdateGesture() {

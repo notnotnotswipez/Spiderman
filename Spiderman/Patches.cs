@@ -19,10 +19,17 @@ namespace Spiderman
 
         public static void Postfix(WorldGrip __instance, Hand hand, SimpleTransform handTransform, ref Il2CppSystem.ValueTuple<float, float, Vector3, Vector3> __result)
         {
+            if (!SpidermanMainClass.enabled || !SpidermanMainClass.wallClimbing) {
+                return;
+            }
+
             Vector3 euler = handTransform.forward;
             Transform transform = hand.palmPositionTransform;
-            if (Physics.Raycast(transform.position, transform.forward, out var hit, 1, 37953))
+            if (Physics.Raycast(transform.position, transform.forward, out var hit, 0.1f, 37953))
             {
+                if (hit.collider.attachedRigidbody) {
+                    return;
+                }
                 float dotSimilarity = Vector3.Dot(-transform.forward, hit.normal);
 
                 if (dotSimilarity > 0.8f)
@@ -38,6 +45,9 @@ namespace Spiderman
     {
         public static void Postfix(Avatar __instance)
         {
+            if (!SpidermanMainClass.enabled) {
+                return;
+            }
             if (!Player.RigManager) {
                 return;
             }
